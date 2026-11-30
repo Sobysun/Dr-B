@@ -1,0 +1,397 @@
+/* Carte du campus et dossiers des lieux. */
+#map {
+  --map-ink: #18282b;
+  --map-paper: #f9f1df;
+  --map-panel: #fffbf0;
+  --map-muted: #535a55;
+  --map-rule: #bdac94;
+  --map-action: #9d3327;
+  --map-accent: #dd653e;
+  --map-green: #1f5b4e;
+  --map-heading: Georgia, 'Times New Roman', serif;
+  background: var(--map-paper);
+  color: var(--map-ink);
+}
+
+#map .mapbar {
+  gap: .75rem 1.25rem;
+  padding: calc(.6rem + var(--safe-t)) max(1rem, calc((100vw - 75rem) / 2)) .6rem;
+  border-bottom: 2px solid var(--map-ink);
+  background: var(--map-panel);
+  box-shadow: none;
+  color: var(--map-ink);
+}
+
+#map .who { min-width: 0; }
+#map .who .av { flex: none; }
+#map .who b { overflow-wrap: anywhere; }
+#map .who small { color: var(--map-green); }
+#map .mbtns { gap: .3rem; flex: none; }
+
+#map .mbtns button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 7px;
+  border: 1px solid var(--map-rule);
+  background: var(--map-panel);
+  box-shadow: none;
+}
+
+#map .mapscroll {
+  background: repeating-linear-gradient(0deg, transparent 0 5px, #574f3710 5px 6px), var(--map-paper);
+  overscroll-behavior: contain;
+}
+
+#map #mapInner {
+  width: min(100%, 78rem);
+  max-width: none;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: clamp(.85rem, 2.35vw, 2rem) clamp(.85rem, 3.5vw, 2.5rem) calc(2rem + var(--safe-b));
+}
+
+#map :focus-visible {
+  outline: 3px solid #1f6055;
+  outline-offset: 4px;
+}
+
+.campus-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, .45fr);
+  align-items: end;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.8rem);
+  padding-bottom: clamp(.9rem, 2vw, 1.5rem);
+  border-bottom: 2px solid var(--map-ink);
+}
+
+.campus-kicker {
+  margin: 0 0 .35rem;
+  color: var(--map-action);
+  font-size: .82rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.campus-heading h1,
+.station-heading h1 {
+  margin: 0;
+  color: var(--map-ink);
+  font: 700 clamp(2.15rem, 5.5vw, 4rem)/.99 var(--map-heading);
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.campus-description {
+  max-width: 54ch;
+  margin: .65rem 0 0;
+  color: var(--map-muted);
+  font-size: clamp(.94rem, 2vw, 1.04rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.campus-resume,
+.station-side {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid var(--map-rule);
+  border-left: 4px solid var(--map-action);
+  border-radius: 3px 9px 9px 3px;
+  background: var(--map-panel);
+  box-shadow: 2px 3px 0 #3b302717;
+}
+
+.campus-resume b { display: block; margin-bottom: .65rem; }
+
+.campus-cta,
+.campus-return {
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border-radius: 7px;
+  font-weight: 780;
+  line-height: 1.24;
+}
+
+.campus-cta {
+  width: 100%;
+  border: 1px solid #75261e;
+  background: var(--map-action);
+  color: #fffaf0;
+  text-align: left;
+}
+
+.campus-cta:hover { background: #7d2a21; }
+
+.campus-return {
+  margin-bottom: 1rem;
+  border: 1px solid var(--map-rule);
+  background: var(--map-panel);
+  color: var(--map-ink);
+}
+
+.campus-return:hover { border-color: var(--map-ink); }
+
+.campus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.8rem, 2vw, 1.35rem);
+}
+
+.campus-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--map-ink);
+  border-radius: 8px;
+  background: var(--map-panel);
+  box-shadow: 3px 4px 0 #3b302721;
+  animation: carnet-in 320ms ease-out both;
+}
+
+.campus-card:nth-child(2n) { animation-delay: 45ms; }
+.campus-card:nth-child(3n) { animation-delay: 80ms; }
+.campus-card[data-state='active'] { box-shadow: 3px 4px 0 var(--map-accent); }
+
+.campus-card-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: clip;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.campus-card-art,
+.station-art {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--department, #dccbb0);
+}
+
+.campus-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.2 / 1;
+  border-bottom: 1px solid var(--map-ink);
+}
+
+.campus-card-art img,
+.station-art img { transition: transform 240ms ease-out; }
+
+.campus-card[data-state='locked'] .campus-card-art img { filter: saturate(.67); }
+
+@media (hover: hover) {
+  .campus-card-link:hover .campus-card-art img { transform: scale(1.035); }
+  .campus-card-link:hover .campus-title { text-decoration: underline; text-underline-offset: .18em; }
+}
+
+.campus-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .25rem;
+  width: 100%;
+  padding: .8rem .95rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.campus-code {
+  color: var(--department, var(--map-muted));
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.campus-title {
+  color: var(--map-ink);
+  font: 700 clamp(1.22rem, 2.4vw, 1.48rem)/1.12 var(--map-heading);
+}
+
+.campus-meta {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem .55rem;
+  margin-top: .5rem;
+  padding-top: .55rem;
+  border-top: 1px solid #d5c9b8;
+  color: var(--map-muted);
+  font-size: .81rem;
+  line-height: 1.35;
+}
+
+.campus-state { font-weight: 820; }
+.campus-count { font-variant-numeric: tabular-nums; }
+.campus-card[data-state='active'] .campus-state { color: var(--map-action); }
+.campus-card[data-state='completed'] .campus-state { color: var(--map-green); }
+
+.campus-note {
+  margin-top: 1.35rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--map-rule);
+  color: var(--map-muted);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.station-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: 'heading art';
+  overflow: hidden;
+  border: 1px solid var(--map-ink);
+  border-radius: 9px;
+  background: var(--map-panel);
+  box-shadow: 4px 4px 0 #3b30271c;
+  animation: carnet-in 320ms ease-out both;
+}
+
+.station-heading {
+  grid-area: heading;
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.station-heading h1 { font-size: clamp(1.9rem, 4.7vw, 3.45rem); }
+.station-heading .campus-kicker { color: var(--department, var(--map-action)); }
+
+.station-art {
+  grid-area: art;
+  align-self: stretch;
+  min-height: 11rem;
+  max-height: 15rem;
+  border-left: 1px solid var(--map-ink);
+}
+
+.station-art img { animation: station-panel 420ms ease-out both; }
+
+.station-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12.5rem, .36fr);
+  grid-template-areas: 'steps side';
+  gap: 1rem clamp(1rem, 2.5vw, 2rem);
+  margin-top: 1.5rem;
+}
+
+.station-steps h2,
+.station-side h2 {
+  margin: 0 0 .7rem;
+  color: var(--map-ink);
+  font: 700 clamp(1.3rem, 3vw, 1.65rem)/1.2 var(--map-heading);
+}
+
+.station-steps { grid-area: steps; }
+.station-side { grid-area: side; align-self: start; }
+.station-side p { margin: 0 0 .75rem; color: var(--map-muted); line-height: 1.5; }
+.station-side p:last-child { margin-bottom: 0; }
+
+.step-list {
+  display: grid;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-entry { min-width: 0; }
+
+.step-row {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem .65rem;
+  width: 100%;
+  min-height: 50px;
+  padding: .5rem .7rem;
+  border: 1px solid #bdac94;
+  border-radius: 7px;
+  background: var(--map-panel);
+  color: var(--map-ink);
+  text-align: left;
+}
+
+.step-row:disabled { opacity: 1; }
+.step-row:not(:disabled):hover { border-color: var(--map-ink); }
+
+.step-entry[data-state='active'] .step-row {
+  border-color: var(--map-action);
+  background: #fff1d9;
+  box-shadow: inset 4px 0 var(--map-action);
+}
+
+.step-entry[data-state='locked'] .step-row { background: #f0e8da; }
+
+.step-rank {
+  display: grid;
+  place-items: center;
+  min-width: 2.15rem;
+  min-height: 2rem;
+  border: 1px solid var(--map-rule);
+  border-radius: 4px;
+  color: var(--map-muted);
+  font-size: .83rem;
+  font-weight: 830;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-title { min-width: 0; font-weight: 750; line-height: 1.22; overflow-wrap: anywhere; }
+.step-state { color: var(--map-muted); font-size: .76rem; line-height: 1.25; text-align: right; }
+.step-entry[data-state='active'] .step-state { color: var(--map-action); font-weight: 820; }
+.step-entry[data-state='completed'] .step-state { color: var(--map-green); font-weight: 820; }
+
+@keyframes carnet-in {
+  from { opacity: .72; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes station-panel {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+
+@media (max-width: 58rem) {
+  .campus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 42rem) {
+  .campus-head { display: block; }
+  .campus-resume { margin-top: .9rem; }
+  .station-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'side' 'steps'; }
+  .station-hero { grid-template-areas: 'heading' 'art'; grid-template-columns: minmax(0, 1fr); }
+  .station-art { height: clamp(7.5rem, 35vw, 11rem); min-height: 0; border-left: 0; border-top: 1px solid var(--map-ink); }
+}
+
+@media (max-width: 30rem) {
+  #map .mapbar { flex-wrap: wrap; padding-inline: .75rem; }
+  #map .who { flex: 1 1 7.25rem; }
+  #map .mapbar .who .av :is(svg, .portrait) { width: 32px; height: 32px; }
+  #map .mbtns { margin-left: auto; }
+  .campus-grid { grid-template-columns: minmax(0, 1fr); }
+  .campus-card-link { display: grid; grid-template-columns: minmax(6.5rem, .51fr) minmax(0, 1fr); }
+  .campus-card-art { align-self: stretch; height: 100%; min-height: 6.4rem; aspect-ratio: unset; border-right: 1px solid var(--map-ink); border-bottom: 0; }
+  .campus-card-main { padding: .65rem .7rem; }
+  .campus-meta { margin-top: .3rem; padding-top: .35rem; }
+  .step-row { grid-template-columns: 2.15rem minmax(0, 1fr); }
+  .step-rank { grid-row: span 2; }
+  .step-state { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-card,
+  .station-hero,
+  .station-art img { animation: none; }
+  .campus-card-art img { transition: none; }
+  .campus-card-link:hover .campus-card-art img { transform: none; }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sauvez Dr B. !</title>
+<meta name="description" content="Une enquête mathématique illustrée à travers le campus de l’IUT d’Angoulême.">
+<meta name="theme-color" content="#f9f1df">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dr B.">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/campus.css">
+<link rel="stylesheet" href="css/comic.css">
+<link rel="stylesheet" href="css/cinematics.css">
+<link rel="stylesheet" href="css/geometry.css">
+<script src="vendor/katex/katex.min.js"></script>
+</head>
+<body>
+
+<!-- Carte de progression -->
+<section id="map" class="screen" hidden>
+  <header class="mapbar">
+    <div class="who"><span class="av" id="mapAv"></span><div><b id="mapName"></b><small id="mapStars"></small></div></div>
+    <div class="mbtns"><button id="bCalcMap" title="SIGMA, la calculatrice">🧮</button><button id="bLib" title="Bibliothèque">📚</button><button id="bCarnet" title="Carnet">📓</button><button id="bMenu" title="Menu">☰</button></div>
+  </header>
+  <div id="mapScroll" class="mapscroll"><div id="mapInner" class="mapinner"></div></div>
+</section>
+
+<!-- Environnement d'une énigme -->
+<section id="env" class="screen" hidden>
+  <header class="envbar">
+    <button id="eBack" class="round" title="Retour au lieu" aria-label="Retour au lieu">‹</button>
+    <div class="etitle"><small id="eNum"></small><b id="eTitle" tabindex="-1" role="heading" aria-level="1"></b></div>
+    <button id="eCalc" class="round" title="SIGMA">🧮</button>
+  </header>
+  <div id="eScene" class="escene"></div>
+  <div id="eCard" class="ecard"></div>
+</section>
+
+<div id="modal" role="dialog" aria-modal="true" aria-label="Panneau de jeu" hidden><div class="mbox"><button class="xclose" id="mclose" aria-label="Fermer">✕</button><div id="mcontent"></div></div></div>
+<div id="win" hidden></div>
+
+<div id="start" class="start">
+  <div id="start-art" class="start-art" aria-hidden="true"></div>
+  <div class="card">
+    <div class="logo" id="logo"></div>
+    <h1>Sauvez Dr B. !</h1>
+    <p class="sub">Une enquête mathématique à travers l’IUT d’Angoulême.</p>
+    <div id="startbody"></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
