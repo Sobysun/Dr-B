@@ -8,6 +8,9 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 /* height : la page doit aller jusqu'au bas réel de l'écran, sinon l'iPhone (jeu installé) ne dessine pas
    les éléments fixes au-delà (voir --trou et combler_bas_iphone dans app.js). */
+/* Pas de zoom au double-tap (iPhone, Android) : chaque élément ne garde que le défilement et le pincement.
+   :where() = spécificité nulle, toute règle « touch-action » plus précise l'emporte. */
+:where(*) { touch-action: manipulation; }
 html, body { margin: 0; height: calc(100% + var(--trou, 0px)); overflow: hidden; background: var(--violet); color: var(--ink); overscroll-behavior: none; }
 button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; color: inherit; }
 button:disabled { opacity: .45; cursor: not-allowed; }
