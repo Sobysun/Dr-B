@@ -677,5 +677,15 @@ if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl) toast('Nouvelle version du jeu : fermez et rouvrez l\'application.', 6000); });
 }
+// Grands écrans d'ordinateur : tout le jeu est agrandi (×1 à ×2,2) selon la place disponible.
+// (Les longueurs en vw/vh des feuilles de style sont divisées par --z pour rester justes.)
+function ajusterZoom() {
+  const R = document.documentElement;
+  const ok = matchMedia('(pointer: fine)').matches && !!navigator.userAgentData;   // ordinateur, navigateur Chromium (Chrome, Edge)
+  const z = ok ? Math.min(innerWidth / 1280, innerHeight / 720, 2.2) : 1;
+  const zf = z > 1.08 ? +z.toFixed(3) : 1;
+  R.style.zoom = zf === 1 ? '' : String(zf); R.style.setProperty('--z', String(zf));
+}
+ajusterZoom(); addEventListener('resize', ajusterZoom);
 startScreen();
 window.__sdb = { get S() { return S; }, get G() { return G; }, onNode, ALL, checkAnswer, closeModal };
