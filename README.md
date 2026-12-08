@@ -27,7 +27,7 @@ Cette archive contient l’édition BD d’enquête et le portrait corrigé de D
 
 - Un générateur publié (`L1v1`…) ne doit **jamais** être modifié : les données des étudiants et les certificats en dépendent. Pour corriger, créer une nouvelle version.
 - Chaque monde utilise les clés du monde précédent (K1…K4, L1, L2, M1, M2, N1, N2, P1).
-- Certificat : un par monde, code = empreinte du n° étudiant, du monde, des indices et des étoiles.
+- Certificat : un par monde, code = empreinte du n° de partie (tiré au hasard à la création de la partie, affiché sur le certificat avec le pseudo), du monde, des indices et des étoiles.
 - Après toute modification : `node tests/level1.test.mjs`, `node tests/worlds.test.mjs`, puis `node tools/build-sw.mjs`.
 
 ## Licences

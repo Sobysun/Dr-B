@@ -405,3 +405,13 @@
   from { transform: translateX(38%); opacity: .35; }
   to { transform: none; opacity: 1; }
 }
+
+/* Guide d'installation (premier lancement) */
+#start .guide h2 { margin: 0; font-size: 20px; }
+#start .guide p { margin: 0; }
+#start .guide ol.steps { margin: 0; padding-left: 22px; line-height: 1.45; }
+#start .guide ol.steps li { margin: 4px 0; }
+#start .guide .actions { display: grid; gap: 8px; }
+#start .guide .actions .bigbtn { margin-top: 0; }
+#mcontent ol.steps { padding-left: 22px; line-height: 1.45; }
+#mcontent .actions .bigbtn { margin-top: 8px; }

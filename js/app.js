@@ -8,6 +8,8 @@ import { level6 } from './levels/level6.js';
 import { LIBRARY } from './levels/library.js';
 import * as Store from './engine/state.js';
 import { codeFrom, normId, ALPHA } from './engine/rng.js';
+// N° de partie : tiré au hasard à la création, il personnalise les données et signe les certificats.
+const newGameId = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); const c = [...a].map((x) => ALPHA[x % 32]).join(''); return c.slice(0, 4) + '-' + c.slice(4); };
 import { wrongLine, rightLine, TOOLS } from './engine/sigma.js';
 import { AV, NAMES } from './engine/avatars.js';
 import { evaluate } from './engine/calc.js';
@@ -502,7 +504,7 @@ function openCalc() {
   };
 }
 let installEvt = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (document.querySelector('#startbody .guide') && !$('gInst')) installGuide(startScreen); });
 function openToolbox() {
   const articles = S.tools.filter((tool) => TOOLS[tool]).map((tool) => {
     const item = TOOLS[tool];
@@ -513,10 +515,10 @@ function openToolbox() {
 function openMenu() {
   const done = S.completed.length > 0;
   openModal(`<h2>☰ Menu</h2><div class="list">
-    <div class="item"><b>${esc(S.name)}</b> · n° ${esc(S.id)}<br>Énigmes résolues : ${Object.keys(S.solved).length} · Étoiles : ${totalStars()}</div>
+    <div class="item"><b>${esc(S.name)}</b> · partie ${esc(S.id)}<br>Énigmes résolues : ${Object.keys(S.solved).length} · Étoiles : ${totalStars()}</div>
     ${S.completed.slice().sort((a, b) => a - b).map((w) => `<button class="item link" data-cert="${w}">🏅 Certificat — Monde ${w}</button>`).join('')}
     <button class="item link" id="mCode">💾 Code de sauvegarde (changer d'appareil)</button>
-    ${installEvt ? '<button class="item link" id="mInst">📲 Installer l\'application</button>' : ''}
+    ${standalone ? '' : '<button class="item link" id="mInst">📲 Installer l\'application</button>'}
     <button class="item link" id="mSnd">${S.settings.sound === false ? '🔈 Activer les sons' : '🔇 Couper les sons'}</button>
     <button class="item link" id="mGentle">${S.settings.gentle ? '😏 Rendre son mordant à SIGMA' : '🙂 SIGMA adouci'}</button>
     <button class="item link" id="mHelp">❓ Comment jouer</button>
@@ -526,7 +528,7 @@ function openMenu() {
     <button class="item link" id="mReset">🗑 Recommencer à zéro</button></div>`);
   void done; document.querySelectorAll('[data-cert]').forEach((b) => (b.onclick = () => openCert(+b.dataset.cert)));
   $('mCode').onclick = () => { const c = Store.exportCode(S); openModal(`<h2>💾 Code de sauvegarde</h2><p>Copiez ce code et gardez-le. Sur un autre appareil : écran d'accueil → « Restaurer avec un code ».</p><div class="codebox">${c}</div><div class="actions"><button class="btn" id="cc">Copier</button></div>`); $('cc').onclick = async () => { try { await navigator.clipboard.writeText(c); toast('Copié !'); } catch { toast('Sélectionnez le code et copiez-le.'); } }; };
-  if (installEvt) $('mInst').onclick = async () => { installEvt.prompt(); installEvt = null; closeModal(); };
+  if ($('mInst')) $('mInst').onclick = () => { closeModal(); installGuide(null, true); };
   $('mSnd').onclick = () => { S.settings.sound = S.settings.sound === false; setSound(S.settings.sound); persist(); openMenu(); };
   $('mGentle').onclick = () => { S.settings.gentle = !S.settings.gentle; persist(); toast(S.settings.gentle ? 'SIGMA sera plus douce.' : 'SIGMA retrouve son mordant.'); openMenu(); };
   $('mHelp').onclick = () => openModal(`<h2>❓ Comment jouer</h2><div class="fiche"><p>Résolvez les énigmes dans l’ordre. Prévoyez du papier, un crayon et une calculatrice, ou utilisez SIGMA dans le jeu.</p><p>Vos données sont personnalisées. Lorsque vous rouvrez une énigme, vous obtenez un nouveau tirage.</p>${scoreRules}<p>La fiche de cours et SIGMA sont gratuites. La progression est sauvegardée automatiquement.</p></div>`);
@@ -543,7 +545,7 @@ function openMenu() {
   };
   $('mReset').onclick = async () => { if (await ask('Effacer toute la progression sur cet appareil ?', 'Effacer')) { Store.wipe(); location.reload(); } };
 }
-// Code du certificat : empreinte du n° étudiant, du monde, du nombre d'indices et des étoiles du monde.
+// Code du certificat : empreinte du n° de partie, du monde, du nombre d'indices et des étoiles du monde.
 function certCode(level) {
   const hints = worldHints(level), stars = worldStars(level);
   return { hints, stars, code: codeFrom(`SDB|${normId(S.id)}|${level}|${hints}|${stars}`) };
@@ -552,7 +554,7 @@ function openCert(level = 1) {
   const { hints, stars, code } = certCode(level); const lv = LEVELS[level];
   const room = CAMPUS[level];
   const last = level === NW;
-  openModal(`<div class="cert"><div style="font-size:13px;letter-spacing:.2em">CERTIFICAT</div><h3>Sauvez Dr B. !</h3><p>Ce certificat atteste que</p><div class="who">${esc(S.name)}</div><div>n° étudiant ${esc(S.id)}</div>
+  openModal(`<div class="cert"><div style="font-size:13px;letter-spacing:.2em">CERTIFICAT</div><h3>Sauvez Dr B. !</h3><p>Ce certificat atteste que</p><div class="who">${esc(S.name)}</div><div>Partie n° ${esc(S.id)}</div>
     <p>a terminé le <b>chapitre ${level} · ${esc(room.code)} · ${esc(room.title)}</b>${last ? '<br>et <b>libéré Dr B.</b>' : ''}<br>avec ${hints} indice${hints > 1 ? 's' : ''} et ${stars} étoile${stars > 1 ? 's' : ''} sur ${lv.puzzles.length * 3}.</p><div class="code">${code}</div><p style="font-size:12px">Code de vérification · à présenter à Dr B.</p></div>
     <div class="actions"><button class="btn" id="cpr">🖨 Imprimer / PDF</button></div><p style="font-size:12px;opacity:.7">Une capture d'écran suffit aussi.</p>`);
   $('cpr').onclick = () => { try { window.print(); } catch { toast('Impression indisponible : faites une capture d\'écran.'); } };
@@ -591,25 +593,64 @@ async function finishLevel(level) {
 // ---------- Démarrage ----------
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const GUIDE_KEY = 'sauvez-dr-b/guide-vu';
+const isAndroid = /android/i.test(navigator.userAgent);
+function guideSteps() {
+  if (isIOS) return { os: 'iPhone / iPad', steps: [
+    'Ouvrez cette page dans <b>Safari</b> (pas dans une autre application).',
+    'Touchez le bouton <b>Partager</b> (un carré avec une flèche vers le haut), en bas ou en haut de l’écran.',
+    'Faites défiler puis touchez <b>« Sur l’écran d’accueil »</b>, puis <b>« Ajouter »</b>.',
+    'Fermez Safari et lancez le jeu depuis l’icône <b>Dr B.</b> : la partie se joue et s’enregistre dans l’application.'],
+    note: 'Sur iPhone, Safari et l’application ne partagent pas la sauvegarde : commencez votre partie dans l’application.' };
+  if (isAndroid) return { os: 'Android', steps: [
+    installEvt ? 'Touchez <b>« Installer l’application »</b> ci-dessous, puis confirmez.' : 'Dans Chrome, ouvrez le menu <b>⋮</b> en haut à droite.',
+    installEvt ? 'Sinon : menu <b>⋮</b> de Chrome, puis <b>« Ajouter à l’écran d’accueil »</b> ou <b>« Installer l’application »</b>.' : 'Touchez <b>« Ajouter à l’écran d’accueil »</b> ou <b>« Installer l’application »</b>, puis confirmez.',
+    'Lancez ensuite le jeu depuis l’icône <b>Dr B.</b> de votre écran d’accueil.'],
+    note: 'Votre partie est conservée sur ce téléphone, dans le navigateur comme dans l’application.' };
+  return { os: 'ordinateur', steps: [
+    installEvt ? 'Cliquez sur <b>« Installer l’application »</b> ci-dessous (Chrome ou Edge).' : 'Dans Chrome ou Edge, cliquez sur l’icône d’installation à droite de la barre d’adresse (ou menu ⋮, « Installer »).',
+    'Vous pouvez aussi jouer directement dans le navigateur.',
+    'Pour jouer sur votre téléphone, ouvrez le même lien sur le téléphone et installez-le là.'],
+    note: 'Chaque appareil a sa propre partie ; le « code de sauvegarde » du menu permet de passer de l’un à l’autre.' };
+}
+function installGuide(next, fromMenu = false) {
+  const g = guideSteps();
+  const html = `<h2>📲 Installer le jeu</h2><p>Installé comme une application, le jeu s’ouvre en plein écran et garde votre avancement. Votre appareil : <b>${g.os}</b>.</p>
+    <ol class="steps">${g.steps.map((t) => `<li>${t}</li>`).join('')}</ol><p class="small">${g.note}</p>
+    <div class="actions">${installEvt ? '<button class="bigbtn" id="gInst">📲 Installer l’application</button>' : ''}
+    <button class="bigbtn ghost" id="gSkip">${fromMenu ? 'Fermer' : isIOS ? 'Continuer quand même dans Safari' : 'Continuer dans le navigateur'}</button></div>`;
+  const done = () => { try { localStorage.setItem(GUIDE_KEY, '1'); } catch {} if (next) next(); };
+  if (fromMenu) {
+    openModal(html);
+    if ($('gInst')) $('gInst').onclick = async () => { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; closeModal(); };
+    $('gSkip').onclick = () => closeModal();
+    return;
+  }
+  $('startbody').innerHTML = `<div class="menu guide">${html}</div>`;
+  if ($('gInst')) $('gInst').onclick = async () => { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => null); installEvt = null; if (c && c.outcome === 'accepted') { $('startbody').innerHTML = '<div class="menu"><p><b>Jeu installé !</b> Lancez-le depuis l’icône <b>Dr B.</b> de votre écran d’accueil.</p><button class="bigbtn ghost" id="gHere">Ou continuer ici</button></div>'; $('gHere').onclick = done; } else installGuide(next); };
+  $('gSkip').onclick = done;
+}
 function startScreen() {
   $('start').hidden = false; $('logo').innerHTML = AV.sigma;
   $('start-art').innerHTML = campusArt(1);
   const save = Store.load(); const body = $('startbody');
-  const iosWarn = isIOS && !standalone ? '<div class="warnbox">📱 <b>Sur iPhone</b> : installez d\'abord le jeu (Partager ⎋ puis « Sur l\'écran d\'accueil ») et jouez depuis l\'icône. Safari et l\'application ne partagent pas la sauvegarde.</div>' : '';
+  let vu = false; try { vu = localStorage.getItem(GUIDE_KEY) === '1'; } catch {}
+  if (!standalone && !save && !vu) return installGuide(startScreen);
+  const iosWarn = isIOS && !standalone ? '<div class="warnbox">📱 <b>Sur iPhone</b> : installez d\'abord le jeu (bouton Partager, puis « Sur l\'écran d\'accueil ») et jouez depuis l\'icône. Safari et l\'application ne partagent pas la sauvegarde.</div>' : '';
   if (save) {
     body.innerHTML = `<div class="menu">${iosWarn}<button class="bigbtn" id="sCont">Jouer — ${esc(save.name)}</button><button class="bigbtn ghost" id="sNew">Nouvelle partie</button><button class="bigbtn ghost" id="sRest">Restaurer avec un code</button></div>`;
     $('sCont').onclick = () => launch(save);
     $('sNew').onclick = async () => { if (await ask('Une partie existe déjà sur cet appareil. L\'effacer pour recommencer ?', 'Effacer')) { Store.wipe(); startScreen(); } };
   } else {
-    body.innerHTML = `<form id="sf">${iosWarn}<label>Prénom et nom<input name="name" required autocomplete="off" maxlength="60"></label>
-      <label>Numéro étudiant<input name="id" required inputmode="numeric" autocomplete="off" maxlength="20"></label>
+    body.innerHTML = `<form id="sf">${iosWarn}<label>Pseudo<input name="name" required autocomplete="off" maxlength="20" placeholder="ex. Hypoténuse42"></label>
       <div class="err" id="serr"></div><button class="bigbtn">C'est parti !</button><button type="button" class="bigbtn ghost" id="sRest">Restaurer avec un code</button>
-      <p class="small">Votre numéro sert à générer vos données personnelles et votre certificat. Rien n'est envoyé : tout reste sur cet appareil.</p></form>`;
+      ${standalone ? '' : '<button type="button" class="bigbtn ghost" id="sGuide">📲 Installer le jeu</button>'}
+      <p class="small">Votre pseudo s'affiche dans le jeu et sur vos certificats. Rien n'est envoyé : tout reste sur cet appareil.</p></form>`;
+    if ($('sGuide')) $('sGuide').onclick = () => installGuide(startScreen);
     $('sf').onsubmit = (e) => {
-      e.preventDefault(); const f = new FormData(e.target); const name = String(f.get('name')).trim(), id = normId(f.get('id'));
-      if (name.length < 3) { $('serr').textContent = 'Indiquez votre prénom et votre nom.'; return; }
-      if (!/^[A-Z0-9]{4,20}$/.test(id)) { $('serr').textContent = 'Numéro étudiant : 4 à 20 chiffres ou lettres.'; return; }
-      const s = Store.newState(name, id); s.levelVersions[1] = level1.version; Store.save(s); launch(s);
+      e.preventDefault(); const name = String(new FormData(e.target).get('name')).trim().replace(/\s+/g, ' ');
+      if (name.length < 3) { $('serr').textContent = 'Choisissez un pseudo d\'au moins 3 caractères.'; return; }
+      const s = Store.newState(name, newGameId()); s.levelVersions[1] = level1.version; Store.save(s); launch(s);
     };
   }
   $('sRest').onclick = () => {

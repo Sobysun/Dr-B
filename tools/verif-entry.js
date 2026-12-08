@@ -1,11 +1,11 @@
 // Source du vérificateur hors ligne (le fichier HTML construit reste hors du dépôt).
 import { codeFrom, normId } from '../js/engine/rng.js';
-// Code du certificat = empreinte(n° étudiant, monde, indices du monde, étoiles du monde)
+// Code du certificat = empreinte(n° de partie, monde, indices du monde, étoiles du monde)
 const check = (id, level, hints, stars, code) => level >= 1 && level <= 6 && codeFrom(`SDB|${normId(id)}|${level}|${hints}|${stars}`) === String(code).trim().toUpperCase().replace(/\s/g, '');
 const $ = (i) => document.getElementById(i);
 $('go').onclick = () => {
   const ok = check($('id').value, +$('lvl').value, +$('h').value, +$('st').value, $('code').value);
-  $('res').innerHTML = ok ? '<span class="ok">✔ Authentique</span>' : '<span class="bad">✘ Ne correspond pas</span> (vérifiez le numéro, le monde, les indices et les étoiles).';
+  $('res').innerHTML = ok ? '<span class="ok">✔ Authentique</span>' : '<span class="bad">✘ Ne correspond pas</span> (vérifiez le n° de partie, le monde, les indices et les étoiles).';
 };
 $('gob').onclick = () => {
   const rows = $('batch').value.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
