@@ -6,7 +6,9 @@
   font-family: "Nunito", "Segoe UI Rounded", "SF Pro Rounded", system-ui, -apple-system, Roboto, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--violet); color: var(--ink); overscroll-behavior: none; }
+/* height : la page doit aller jusqu'au bas réel de l'écran, sinon l'iPhone (jeu installé) ne dessine pas
+   les écrans prolongés au-delà (voir --trou et combler_bas_iphone dans app.js). */
+html, body { margin: 0; height: calc(100% + var(--trou, 0px)); overflow: hidden; background: var(--violet); color: var(--ink); overscroll-behavior: none; }
 button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; color: inherit; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 [hidden] { display: none !important; }
