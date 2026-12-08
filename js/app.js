@@ -689,7 +689,8 @@ function ajusterZoom() {
 ajusterZoom(); addEventListener('resize', ajusterZoom);
 // iPhone, jeu installé sur l'écran d'accueil (barre d'état « black-translucent ») : certaines versions d'iOS
 // donnent à la page une hauteur trop courte de la hauteur de la barre d'état, d'où une bande vide en bas.
-// On mesure l'écart entre la hauteur de l'écran et celle de la fenêtre, et on prolonge les écrans d'autant.
+// On mesure l'écart entre la hauteur de l'écran et celle de la fenêtre et on allonge d'autant html et body
+// (--trou dans style.css) : iOS agrandit alors la zone des éléments fixes jusqu'au bas réel de l'écran.
 // Si iOS corrige ce défaut, l'écart mesuré vaut 0 et rien ne change.
 function combler_bas_iphone() {
   const appli = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -701,6 +702,9 @@ function combler_bas_iphone() {
   const trou = ecran - innerHeight;
   document.documentElement.style.setProperty('--trou', (trou > 0 && trou <= 80 ? trou : 0) + 'px');
 }
-combler_bas_iphone(); addEventListener('resize', combler_bas_iphone); addEventListener('orientationchange', () => setTimeout(combler_bas_iphone, 300));
+// Mesure au lancement et à chaque rotation seulement (pas sur « resize » : allonger la page change
+// elle-même la hauteur de la fenêtre, et l'on mesurerait alors un écart nul).
+function remesurer() { document.documentElement.style.removeProperty('--trou'); setTimeout(combler_bas_iphone, 300); }
+combler_bas_iphone(); addEventListener('orientationchange', remesurer);
 startScreen();
 window.__sdb = { get S() { return S; }, get G() { return G; }, onNode, ALL, checkAnswer, closeModal };
