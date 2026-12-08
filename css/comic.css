@@ -117,6 +117,11 @@
 #start .err:empty { display: none; }
 #start .warnbox { background: #fff1ce; border-color: #c08d43; }
 
+/* Fond de la page couleur papier (et non vert) : l'iPhone teinte sa zone floue sous la barre d'état,
+   en haut de l'écran, avec la couleur de fond de la page. */
+html, body {
+  background: var(--paper);
+}
 #env {
   background: var(--paper);
 }
